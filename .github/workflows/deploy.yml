@@ -74,7 +74,9 @@ jobs:
       - name: Setup Ruby 💎
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.5"
+          # 로컬 빌드 컨테이너(amirpourmand/al-folio)와 동일하게 맞춘다.
+          # 3.3.5 로 두면 Bundler 4 가 쓴 Gemfile.lock 을 못 읽어 Setup Ruby 에서 실패한다.
+          ruby-version: "4.0.7"
           bundler-cache: true
       - name: Setup Python 🐍
         uses: actions/setup-python@v7
