@@ -1,21 +1,38 @@
-/*******************************************************************************
- * NAMU ICT Research Blog — 브랜드 오버라이드
- * 회사 사이트(namuict.co.kr)의 색·폰트에 맞춘다.
- ******************************************************************************/
+// =============================================================================
+//  NamuICT Research Blog — 브랜드 오버라이드
+//
+//  al-folio v1.x 는 테마 본체가 gem 안에 있어 _variables.scss 를 로컬에서
+//  덮어써도 먹지 않는다. 그래서 모든 보정을 이 파일 하나에 CSS 변수와
+//  구체적 선택자로 넣는다. 이 파일은 main.scss 의 마지막에 @use 된다.
+//
+//  순서
+//    1. 토큰        색 · 글꼴
+//    2. 레이아웃 골격  페이지 여백 · 상단 바 · 푸터 위치
+//    3. 상단 바
+//    4. 히어로
+//    5. 글 목록 카드
+//    6. 글 본문
+//    7. 404
+//    8. 푸터
+// =============================================================================
 
+// -----------------------------------------------------------------------------
+// 1. 토큰
+// -----------------------------------------------------------------------------
 :root {
   --namu-navy: #012b5d;
   --namu-sky: #00aeef;
   --namu-green: #49a942;
 
-  /* 테마 기본 보라색을 회사 색으로 전면 교체 */
+  // 회사 홈페이지와 같은 글꼴. 한글·영문이 한 서체에 있어 섞임이 없다.
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  // 테마 기본 보라색을 회사 색으로 교체
   --global-theme-color: #00aeef;
   --global-hover-color: #00aeef;
   --global-highlight-color: #012b5d;
   --global-code-bg-color: rgba(0, 174, 239, 0.07);
-  --global-footer-bg-color: #012b5d;
-  --global-footer-text-color: #b9d6ea;
-  --global-footer-link-color: #ffffff;
   --global-text-color: #1a1f2b;
 }
 
@@ -23,65 +40,315 @@ html[data-theme="dark"] {
   --global-theme-color: #4ecbff;
   --global-hover-color: #4ecbff;
   --global-highlight-color: #4ecbff;
-  --global-footer-bg-color: #01203f;
 }
 
 body {
-  font-family: "Noto Sans KR", "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.05rem;
   line-height: 1.75;
 }
 
-/* 제목은 회사 남색 + 영문 제목용 Montserrat */
 h1, h2, h3, h4, h5, h6,
-.post-title, .post .post-title, .page-title {
-  font-family: "Montserrat", "Noto Sans KR", sans-serif;
+.post-title, .page-title {
+  font-family: var(--font-sans);
   color: var(--namu-navy);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
-/* 본문 제목 위아래 간격 */
-.post-content h2 { margin-top: 2.2rem; }
-.post-content h3 { margin-top: 1.6rem; }
-
-/* 상단 바 */
-.navbar .navbar-brand { font-family: "Montserrat", sans-serif; font-weight: 700; }
-
-/* 표 */
-table { border-collapse: collapse; }
-table th {
-  background: rgba(0, 174, 239, 0.08);
-  color: var(--namu-navy);
-  border-bottom: 2px solid var(--namu-sky);
-}
-table td, table th { padding: 0.5rem 0.75rem; }
-
-/* 그림 설명 */
-figcaption, .caption {
-  font-size: 0.88rem;
-  color: #6b7280;
-}
-
-/* 다크모드에서 제목은 밝은 하늘색으로 */
 html[data-theme="dark"] {
   h1, h2, h3, h4, h5, h6,
   .post-title, .page-title { color: var(--namu-sky); }
-  table th { color: var(--namu-sky); }
 }
 
-/*******************************************************************************
- * 글 목록 — 커버 이미지 카드형
- ******************************************************************************/
+// -----------------------------------------------------------------------------
+// 2. 레이아웃 골격
+// -----------------------------------------------------------------------------
+// 본문은 1280px 가운데 정렬. 좌우 최소 여백을 둬 화면 끝에 붙지 않게 한다.
+.container {
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+// 내용이 짧은 페이지에서도 푸터가 화면 맨 아래에 오도록
+body { min-height: 100vh; }
+
+@media (max-width: 767px) {
+  .container { padding-left: 1.25rem; padding-right: 1.25rem; }
+}
+
+// -----------------------------------------------------------------------------
+// 3. 상단 바
+// -----------------------------------------------------------------------------
+// 본문과 달리 화면 양 끝까지 쓴다 (로고 왼쪽 끝, 메뉴 오른쪽 끝).
+#navbar { padding: 0; }
+
+#navbar > .container {
+  max-width: none;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+.navbar-brand.namuict-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0;   // Bootstrap 기본 상하 여백을 줄여 상단 바 높이를 45px 로
+  font-family: var(--font-sans);
+  font-weight: 700;
+
+  .brand-logo { height: 30px; width: auto; display: block; }
+  .only-dark { display: none; }
+  .only-light { display: block; }
+}
+
+html[data-theme="dark"] .navbar-brand.namuict-brand {
+  .only-light { display: none; }
+  .only-dark { display: block; }
+}
+
+// 마스코트 광학 보정
+//   로고는 파란 구가 위로 튀어 잉크 무게중심이 66.0%, 마스코트는 51.5% 다.
+//   상자 가운데로 맞추면 마스코트만 떠 보이므로 3px 내린다.
+//   또 마스코트는 투명 여백 때문에 상자의 64% 만 채워 작아 보이므로 상자를 키운다.
+.brand-mascot {
+  height: 40px;
+  width: auto;
+  display: block;
+  transform: translateY(3px);
+  transition: transform 0.2s ease;
+}
+.navbar-brand.namuict-brand:hover .brand-mascot {
+  transform: translateY(1px) rotate(-4deg);
+}
+
+// 메뉴 항목 간격을 gap 하나로 통일 (Bootstrap 기본 좌우 패딩은 제거)
+.navbar-nav.navbar-menu-list {
+  align-items: center;
+  gap: 1.5rem;
+}
+.navbar-menu-list > .nav-item > .nav-link {
+  padding-left: 0;
+  padding-right: 0;
+}
+.nav-github,
+.navbar-menu-list > .toggle-container {
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+.navbar-menu-list > .toggle-container > button {
+  padding: 0;
+  line-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.nav-github a {
+  display: flex;
+  align-items: center;
+  color: var(--global-text-color);
+  opacity: 0.75;
+  transition: opacity 0.15s ease, color 0.15s ease;
+
+  &:hover { opacity: 1; color: var(--namu-sky); }
+}
+
+.nav-lang .nav-link {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 999px;
+  padding: 0.16rem 0.6rem !important;
+  line-height: 1.5;
+
+  &:hover { border-color: var(--namu-sky); color: var(--namu-sky); }
+}
+
+@media (max-width: 575px) {
+  #navbar > .container { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .navbar-brand.namuict-brand .brand-logo { height: 26px; }
+  .brand-mascot { height: 34px; transform: translateY(2.5px); }
+}
+
+// -----------------------------------------------------------------------------
+// 4. 히어로
+// -----------------------------------------------------------------------------
+// 글 칸은 620px 고정, 나머지를 그림이 가져간다.
+// 비율로 나누면 화면이 넓어질수록 글과 그림 사이에 빈 틈이 쌓인다.
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 620px) 1fr;
+  gap: 2.5rem;
+  align-items: stretch;
+  min-height: 32rem;
+  overflow: hidden;
+  border-bottom: 1px solid var(--global-divider-color);
+
+  // 화면 폭 전체로 펼치되, 글 시작점은 본문 컨테이너와 같은 선에 둔다
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding-left: max(2.5rem, calc(50vw - 640px + 2.5rem));
+  padding-right: 0;
+}
+
+.hero-copy {
+  align-self: center;
+  padding: 3.2rem 0;
+}
+
+.hero-logo {
+  height: 74px;
+  width: auto;
+  margin-bottom: 1.45rem;
+}
+.hero-copy .only-dark { display: none; }
+.hero-copy .only-light { display: block; }
+html[data-theme="dark"] .hero-copy {
+  .only-light { display: none; }
+  .only-dark { display: block; }
+}
+
+// 글 칸이 620px 고정이므로 글자 크기를 화면 폭에 비례시키면 안 된다.
+// (그러면 넓은 화면에서 글자만 커져 줄이 넘어간다)
+.hero-tagline {
+  font-family: var(--font-sans);
+  font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--namu-navy);
+  margin: 0 0 1.15rem;
+  max-width: none;
+
+  // 문구를 구(句) 단위 inline-block 으로 묶어 전치사가 줄 끝에 남지 않게 한다
+  span { display: inline-block; color: inherit; }
+}
+html[data-theme="dark"] .hero-tagline { color: #ffffff; }
+
+.hero-desc {
+  max-width: 47ch;
+  font-size: 1.055rem;
+  line-height: 1.68;
+  margin-bottom: 2rem;
+  text-wrap: pretty;
+  hyphens: manual;
+
+  p { margin: 0; color: var(--global-text-color); }
+  p + p { margin-top: 0.55rem; }
+  strong { color: var(--namu-navy); }
+}
+html[data-theme="dark"] .hero-desc strong { color: var(--namu-sky); }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.hero-btn {
+  display: inline-block;
+  padding: 0.78rem 1.6rem;
+  border-radius: 999px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover { text-decoration: none; }
+}
+
+.hero-btn-solid {
+  background: var(--namu-navy);
+  color: #ffffff;
+
+  &:hover { background: var(--namu-sky); color: #ffffff; }
+}
+
+.hero-btn-ghost {
+  border-color: var(--global-divider-color);
+  color: var(--global-text-color);
+
+  &:hover { border-color: var(--namu-sky); color: var(--namu-sky); }
+}
+
+html[data-theme="dark"] {
+  .hero-btn-solid { background: var(--namu-sky); color: #04243d; }
+  .hero-btn-solid:hover { background: #ffffff; color: #012b5d; }
+}
+
+// 오른쪽 배경 — 등고선 타일. 주기함수로 만들어 이어붙여도 끊기지 않는다.
+// 화면이 넓어지면 선이 굵어지는 게 아니라 타일이 더 깔린다.
+.hero-art {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  background-image: url("../img/contour-tile.svg");
+  background-repeat: repeat;
+  background-position: left center;
+  background-size: 520px 520px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 100%);
+
+  // 원본(756px)보다 크게 늘리지 않는다. 늘리면 화질이 깨진다.
+  > img {
+    max-width: 560px;
+    width: auto;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    margin: 0 auto;
+    display: block;
+  }
+}
+
+html[data-theme="dark"] .hero-art {
+  opacity: 0.78;
+
+  > img { filter: brightness(0.82) contrast(1.04) saturate(1.15); }
+}
+
+@media (max-width: 1199px) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+  .hero-logo { height: 58px; margin-bottom: 1.2rem; }
+  .hero-art {
+    background-image: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+
+    > img { max-width: 420px; }
+  }
+}
+
+@media (max-width: 767px) {
+  .hero { padding-left: 1.25rem; padding-right: 1.25rem; }
+
+  // 좁은 화면에서는 장식이 자리만 차지하고, 420px 그림이 화면을 넘친다
+  .hero-art { display: none; }
+}
+
+// -----------------------------------------------------------------------------
+// 5. 글 목록 카드
+// -----------------------------------------------------------------------------
 .post-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: 1.75rem;
   margin-top: 2rem;
 }
 
-@media (max-width: 768px) {
-  .post-cards { grid-template-columns: 1fr; gap: 1.25rem; }
+// 글이 하나뿐일 때는 가로형 (그림 왼쪽 / 글 오른쪽)
+.post-cards:has(.post-card:only-child) {
+  .post-card-link {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    align-items: center;
+  }
+  .post-card-cover { aspect-ratio: 16 / 9; height: auto; }
+  .post-card-body { padding: 1.6rem 1.75rem; }
 }
 
 .post-card {
@@ -90,24 +357,29 @@ html[data-theme="dark"] {
   overflow: hidden;
   background: var(--global-card-bg-color);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: var(--namu-sky);
+    box-shadow: 0 8px 24px rgba(1, 43, 93, 0.12);
+  }
 }
 
-.post-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--namu-sky);
-  box-shadow: 0 8px 24px rgba(1, 43, 93, 0.12);
-}
+.post-card-link {
+  text-decoration: none;
+  display: block;
+  color: inherit;
 
-.post-card-link { text-decoration: none; display: block; color: inherit; }
-.post-card-link:hover { text-decoration: none; }
+  &:hover { text-decoration: none; }
+}
 
 .post-card-cover {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: rgba(0, 174, 239, 0.06);
-}
 
-.post-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
 
 .post-card-body { padding: 1.1rem 1.25rem 1.35rem; }
 
@@ -120,13 +392,17 @@ html[data-theme="dark"] {
 }
 
 .post-card-title {
+  font-family: var(--font-sans);
   font-size: 1.22rem;
+  font-weight: 800;
   margin: 0 0 0.5rem;
   line-height: 1.35;
   color: var(--namu-navy);
 }
+html[data-theme="dark"] .post-card-title { color: var(--namu-sky); }
 
 .post-card-desc {
+  font-family: var(--font-sans);
   font-size: 0.95rem;
   color: var(--global-text-color);
   margin-bottom: 0.75rem;
@@ -134,504 +410,70 @@ html[data-theme="dark"] {
 
 .post-card-more { font-size: 0.9rem; font-weight: 600; color: var(--namu-sky); }
 
-html[data-theme="dark"] .post-card-title { color: var(--namu-sky); }
+@media (max-width: 768px) {
+  .post-cards { grid-template-columns: 1fr; gap: 1.25rem; }
+  .post-cards:has(.post-card:only-child) {
+    .post-card-link { grid-template-columns: 1fr; }
+    .post-card-cover { aspect-ratio: 16 / 9; }
+  }
+}
 
-/*******************************************************************************
- * 1차 디자인 수정 (2026-11-30)
- ******************************************************************************/
-
-/* ── 블로그 목록 상단: 제목은 줄이고, 부제는 본문 회색으로 ───────────────── */
+// -----------------------------------------------------------------------------
+// 6. 글 목록 상단 / 본문
+// -----------------------------------------------------------------------------
+// Blog 목록 상단은 테마 기본이 가운데 정렬이라 나머지 화면과 어긋난다.
 .header-bar {
-  padding: 2.2rem 0 1.4rem;
+  text-align: left;
+  padding: 2.6rem 0 1.8rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid var(--global-divider-color);
 
   h1 {
-    font-size: clamp(2rem, 4.5vw, 2.9rem);
-    margin-bottom: 0.45rem;
-    line-height: 1.15;
+    font-family: var(--font-sans);
+    font-size: clamp(2rem, 3.3vw, 2.95rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.6rem;
+    max-width: 20ch;
   }
 
-  /* 부제까지 하늘색이 되던 것을 되돌린다 */
   h2 {
-    font-family: "Noto Sans KR", "Montserrat", sans-serif;
+    font-family: var(--font-sans);
     font-size: 1.05rem;
     font-weight: 400;
     line-height: 1.6;
     color: var(--global-text-color-light);
-    max-width: 44rem;
-    margin: 0 auto;
+    margin: 0;
+    max-width: 52ch;
   }
 }
-
 html[data-theme="dark"] .header-bar h2 { color: var(--global-text-color-light); }
 
-/* ── 카드 격자: 글이 1개여도 한 줄을 채우게 ─────────────────────────────── */
-.post-cards {
-  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+.post-title { font-weight: 800; }
+
+.post-content {
+  h2 { margin-top: 2.2rem; }
+  h3 { margin-top: 1.6rem; }
 }
 
-/* 글이 하나뿐일 때는 가로형(이미지 왼쪽 / 글 오른쪽) */
-.post-cards:has(.post-card:only-child) {
-  /* 세로로 늘리면 그림이 좌우로 잘린다 → 16:9 비율을 지키고 가운데 정렬 */
-  .post-card-link { display: grid; grid-template-columns: 44% 1fr; align-items: center; }
-  .post-card-cover { aspect-ratio: 16 / 9; height: auto; }
-  .post-card-body { padding: 1.6rem 1.75rem; }
-}
+table {
+  border-collapse: collapse;
 
-@media (max-width: 768px) {
-  .post-cards:has(.post-card:only-child) .post-card-link { grid-template-columns: 1fr; }
-  .post-cards:has(.post-card:only-child) .post-card-cover { aspect-ratio: 16 / 9; }
-}
-
-/* ── 푸터: 본문과 구분되는 띠 ───────────────────────────────────────────── */
-footer.sticky-bottom,
-footer.fixed-bottom {
-  background: #f3f8fc;
-  border-top: 3px solid var(--namu-sky);
-  color: #43506a;
-  margin-top: 4rem;
-  padding: 1.6rem 0;
-
-  a { color: var(--namu-navy); font-weight: 600; }
-  a:hover { color: var(--namu-sky); }
-}
-
-html[data-theme="dark"] {
-  footer.sticky-bottom,
-  footer.fixed-bottom {
-    background: #01203f;
-    border-top-color: var(--namu-sky);
-    color: #b9d6ea;
-
-    a { color: #ffffff; }
-    a:hover { color: var(--namu-sky); }
+  th {
+    background: rgba(0, 174, 239, 0.08);
+    color: var(--namu-navy);
+    border-bottom: 2px solid var(--namu-sky);
   }
+  td, th { padding: 0.5rem 0.75rem; }
 }
+html[data-theme="dark"] table th { color: var(--namu-sky); }
 
-/* ── 내용이 짧은 페이지에서도 푸터를 화면 맨 아래로 ─────────────────────── */
-body { min-height: 100vh; }
+figcaption, .caption { font-size: 0.88rem; color: #6b7280; }
 
-footer.sticky-bottom {
-  position: sticky;
-  top: 100vh;
-}
-
-/*******************************************************************************
- * 회사 로고 (namuict.co.kr 공식 SVG)
- ******************************************************************************/
-.navbar-brand.namuict-brand {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0;
-
-  .brand-logo {
-    height: 30px;
-    width: auto;
-    display: block;
-  }
-
-  /* 밝은 화면에서는 초록 로고, 다크에서는 흰 로고 */
-  .only-dark  { display: none; }
-  .only-light { display: block; }
-}
-
-html[data-theme="dark"] .navbar-brand.namuict-brand {
-  .only-light { display: none; }
-  .only-dark  { display: block; }
-}
-
-@media (max-width: 575px) {
-  .navbar-brand.namuict-brand .brand-logo { height: 26px; }
-}
-
-/*******************************************************************************
- * 첫 화면 히어로
- ******************************************************************************/
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
-  align-items: center;
-  gap: 2rem;
-  padding: 3.4rem 0 3rem;
-  position: relative;
-}
-
-.hero-logo {
-  height: 58px;
-  width: auto;
-  margin-bottom: 1.5rem;
-}
-.hero-copy .only-dark  { display: none; }
-.hero-copy .only-light { display: block; }
-html[data-theme="dark"] .hero-copy {
-  .only-light { display: none; }
-  .only-dark  { display: block; }
-}
-
-.hero-tagline {
-  font-family: "Montserrat", "Noto Sans KR", sans-serif;
-  font-size: clamp(1.45rem, 2.6vw, 2rem);
-  font-weight: 700;
-  line-height: 1.28;
-  letter-spacing: -0.015em;
-  color: var(--namu-navy);
-  margin: 0 0 1.1rem;
-  max-width: 24ch;
-}
-html[data-theme="dark"] .hero-tagline { color: #ffffff; }
-
-.hero-desc {
-  max-width: 46ch;
-  margin-bottom: 1.9rem;
-
-  p { margin-bottom: 0; color: var(--global-text-color); }
-  strong { color: var(--namu-navy); }
-}
-html[data-theme="dark"] .hero-desc strong { color: var(--namu-sky); }
-
-/* 버튼 */
-.hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
-
-.hero-btn {
-  display: inline-block;
-  padding: 0.62rem 1.3rem;
-  border-radius: 999px;
-  font-size: 0.97rem;
-  font-weight: 600;
-  text-decoration: none;
-  border: 1.5px solid transparent;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-.hero-btn:hover { text-decoration: none; }
-
-.hero-btn-solid {
-  background: var(--namu-navy);
-  color: #ffffff;
-}
-.hero-btn-solid:hover { background: var(--namu-sky); color: #ffffff; }
-
-.hero-btn-ghost {
-  border-color: var(--global-divider-color);
-  color: var(--global-text-color);
-}
-.hero-btn-ghost:hover { border-color: var(--namu-sky); color: var(--namu-sky); }
-
-html[data-theme="dark"] {
-  .hero-btn-solid { background: var(--namu-sky); color: #04243d; }
-  .hero-btn-solid:hover { background: #ffffff; color: #012b5d; }
-}
-
-/* 오른쪽 장식 — 화합물 격자, 소수가 히트 */
-.hero-art {
-  justify-self: end;
-  line-height: 0;
-  pointer-events: none;
-  user-select: none;
-
-  img { width: 100%; max-width: 440px; height: auto; display: block; }
-  .only-dark  { display: none; }
-  .only-light { display: block; }
-}
-html[data-theme="dark"] .hero-art {
-  .only-light { display: none; }
-  .only-dark  { display: block; }
-}
-
-@media (max-width: 768px) {
-  .hero { grid-template-columns: 1fr; padding: 2.2rem 0 1.8rem; gap: 1.6rem; }
-  .hero-logo { height: 46px; margin-bottom: 1.1rem; }
-  .hero-art { justify-self: start; opacity: 0.55; img { max-width: 260px; } }
-}
-
-/* 히어로를 화면 가장자리까지 펼친다 (OpenADMET처럼 패턴이 끝까지 가도록) */
-.hero {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  padding-left: max(1rem, calc(50vw - #{0.5 * 900px}));
-  padding-right: 0;
-  overflow: hidden;
-}
-
-.hero-art img { max-width: none; width: 100%; }
-
-@media (max-width: 991px) {
-  .hero {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-  .hero-art img { max-width: 360px; }
-}
-
-/* 좁은 화면에서는 장식 패턴이 자리만 차지한다 */
-@media (max-width: 768px) {
-  .hero-art { display: none; }
-}
-
-/*******************************************************************************
- * 히어로 장면 — 빛 / 가지 / 바닥그림자 / 마스코트를 겹쳐 구성
- ******************************************************************************/
-.hero-scene {
-  position: relative;
-  width: 100%;
-  max-width: 520px;
-  aspect-ratio: 1 / 0.82;
-  margin-right: -2%;
-}
-
-/* 뒤에 깔리는 빛 */
-.hero-halo {
-  position: absolute;
-  right: 4%;
-  top: 6%;
-  width: 72%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 38%,
-              rgba(0, 174, 239, 0.20) 0%,
-              rgba(0, 174, 239, 0.10) 42%,
-              rgba(0, 174, 239, 0) 70%);
-}
-
-/* 가지 */
-.hero-scene-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: left center;
-  opacity: 0.95;
-}
-.hero-scene .only-dark  { display: none; }
-.hero-scene .only-light { display: block; }
-html[data-theme="dark"] .hero-scene {
-  .only-light { display: none; }
-  .only-dark  { display: block; }
-}
-
-/* 바닥에 닿는 그림자 — 떠 있어 보이지 않게 */
-.hero-ground {
-  position: absolute;
-  right: 11%;
-  bottom: 7.5%;
-  width: 44%;
-  height: 5.5%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center,
-              rgba(1, 43, 93, 0.22) 0%,
-              rgba(1, 43, 93, 0.10) 45%,
-              rgba(1, 43, 93, 0) 72%);
-}
-html[data-theme="dark"] .hero-ground {
-  background: radial-gradient(ellipse at center,
-              rgba(0, 0, 0, 0.55) 0%,
-              rgba(0, 0, 0, 0.28) 45%,
-              rgba(0, 0, 0, 0) 72%);
-}
-
-/* 마스코트 */
-.hero-figure {
-  position: absolute;
-  right: 4%;
-  bottom: 5%;
-  width: 52%;
-  height: auto;
-  filter: drop-shadow(0 16px 26px rgba(1, 43, 93, 0.20));
-}
-html[data-theme="dark"] .hero-figure {
-  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
-}
-
-@media (max-width: 991px) {
-  .hero-scene { max-width: 400px; margin-right: 0; }
-}
-
-/* 장면 모드 폭 보정 — justify-self:end 로 상자가 0폭으로 접히던 문제 */
-.hero-art:has(.hero-scene) {
-  justify-self: stretch;
-  width: 100%;
-}
-
-.hero-scene {
-  margin-left: auto;
-}
-
-/* .hero-art img 규칙(0,1,1)이 덮어쓰지 않도록 한 단계 더 좁게 */
-.hero-scene .hero-scene-bg {
-  width: 100%;
-  max-width: none;
-}
-.hero-scene .hero-figure {
-  width: 60%;
-  max-width: none;
-  right: 7%;
-  bottom: 7%;
-}
-
-/* 히어로 아래 구분선 (OpenADMET처럼 화면 끝까지) */
-.hero {
-  border-bottom: 1px solid var(--global-divider-color);
-  margin-bottom: 1.2rem;
-}
-
-/* 푸터 글자 줄이기 */
-footer.sticky-bottom,
-footer.fixed-bottom {
-  font-size: 0.82rem;
-  letter-spacing: 0.01em;
-  padding: 1.1rem 0;
-}
-
-/* 상단 바를 화면 폭 전체로 — 로고는 맨 왼쪽, 메뉴는 맨 오른쪽 */
-#navbar > .container {
-  max-width: none;
-  padding-left: 2rem;
-  padding-right: 2rem;
-}
-
-@media (max-width: 575px) {
-  #navbar > .container {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-}
-
-/*******************************************************************************
- * 히어로 오른쪽을 꽉 채우기 — 배경이 위·아래·오른쪽으로 잘려나가게
- ******************************************************************************/
-.hero {
-  min-height: 30rem;
-  padding-top: 0;
-  padding-bottom: 0;
-  align-items: stretch;
-}
-
-.hero-copy {
-  align-self: center;
-  padding: 3.2rem 0;
-}
-
-.hero-art:has(.hero-scene) { align-self: stretch; }
-
-.hero-scene {
-  max-width: none;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  margin-right: 0;
-  overflow: hidden;
-}
-
-/* 가지 숲을 영역보다 크게 깔아 가장자리에서 잘리게 */
-.hero-scene .hero-scene-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 62% center;
-  opacity: 1;
-}
-
-.hero-halo {
-  right: 0;
-  top: 18%;
-  width: 46%;
-  opacity: 0.55;
-}
-
-.hero-scene .hero-figure {
-  width: 42%;
-  right: 7%;
-  bottom: 9%;
-}
-
-.hero-ground {
-  right: 13%;
-  bottom: 10%;
-  width: 31%;
-  height: 4%;
-}
-
-@media (max-width: 991px) {
-  .hero { min-height: 0; }
-  .hero-copy { padding: 2.2rem 0 0; }
-  .hero-scene { height: 20rem; }
-}
-
-/*******************************************************************************
- * 격자 다시 잡기 — 로고 · 제목 · 본문 · 버튼 · 글목록이 모두 같은 선에서 시작
- ******************************************************************************/
-:root {
-  /* 화면이 넓으면 중앙 1280px 기준, 좁으면 20px 여백 */
-  --page-gutter: max(1.25rem, calc(50vw - 640px));
-}
-
-#navbar > .container {
-  max-width: none;
-  padding-left: var(--page-gutter);
-  padding-right: var(--page-gutter);
-}
-
-.hero {
-  padding-left: var(--page-gutter);
-  padding-right: 0;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  min-height: 34rem;
-}
-
-/* ── 크기를 전반적으로 올린다 ─────────────────────────────────────────── */
-.hero-logo { height: 84px; margin-bottom: 1.9rem; }
-
-.hero-tagline {
-  font-size: clamp(2rem, 3.3vw, 2.95rem);
-  line-height: 1.18;
-  max-width: 17ch;
-  margin-bottom: 1.4rem;
-}
-
-.hero-desc {
-  max-width: 52ch;
-  font-size: 1.09rem;
-  line-height: 1.72;
-  margin-bottom: 2.2rem;
-}
-
-.hero-btn {
-  padding: 0.78rem 1.6rem;
-  font-size: 1.02rem;
-}
-
-/* 장식은 배경으로 물러난다 */
-.hero-scene .hero-scene-bg { opacity: 0.62; }
-.hero-halo { opacity: 0.4; }
-.hero-scene .hero-figure { width: 38%; right: 9%; bottom: 11%; }
-.hero-ground { right: 15%; bottom: 12%; width: 27%; }
-
-@media (max-width: 991px) {
-  .hero { padding-right: var(--page-gutter); min-height: 0; }
-  .hero-logo { height: 58px; margin-bottom: 1.2rem; }
-}
-
-/*******************************************************************************
- * 왼쪽 선 하나로 통일 — Bootstrap .container 의 15px 안쪽 여백까지 더해서 맞춘다
- ******************************************************************************/
-:root { --page-edge: calc(var(--page-gutter) + 0.9375rem); }
-
-#navbar { padding-left: 0; padding-right: 0; }
-#navbar > .container {
-  padding-left: var(--page-edge);
-  padding-right: var(--page-edge);
-}
-
-.hero { padding-left: var(--page-edge); }
-
-@media (max-width: 991px) {
-  .hero { padding-right: var(--page-edge); }
-}
-
-/*******************************************************************************
- * 404 — 마스코트가 빈손으로 서 있는 화면
- ******************************************************************************/
+// -----------------------------------------------------------------------------
+// 7. 404
+// -----------------------------------------------------------------------------
 .notfound {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
@@ -651,27 +493,24 @@ html[data-theme="dark"] .notfound-figure {
 }
 
 .notfound-code {
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--font-sans);
   font-size: 4.2rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
   color: var(--namu-sky);
   margin: 0 0 0.6rem;
 }
 
 .notfound-lead {
-  font-family: "Montserrat", "Noto Sans KR", sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--namu-navy);
   margin: 0 0 0.5rem;
 }
 html[data-theme="dark"] .notfound-lead { color: #ffffff; }
 
-.notfound-sub {
-  color: var(--global-text-color-light);
-  margin-bottom: 1.8rem;
-}
+.notfound-sub { color: var(--global-text-color-light); margin-bottom: 1.8rem; }
 
 .notfound-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 
@@ -681,395 +520,49 @@ html[data-theme="dark"] .notfound-lead { color: #ffffff; }
   .notfound-actions { justify-content: center; }
 }
 
-/* 단백질 그림 위에 올릴 때는 작고 낮게 — 서로 안 잡아먹게 */
-.hero-scene .hero-figure { width: 26%; right: 4%; bottom: 6%; }
-.hero-ground { right: 8%; bottom: 7%; width: 19%; height: 3%; }
-.hero-halo { display: none; }
-.hero-scene .hero-scene-bg { opacity: 1; object-position: center; }
-
-/* 초광폭 화면 보정 — 그림이 무한정 커지지 않게 상한을 둔다 */
-.hero-scene {
-  max-width: 660px;
-  margin-left: auto;
-  margin-right: 0;
-}
-
-.hero-scene .hero-scene-bg {
-  object-fit: contain;
-  object-position: right center;
-}
-
-.hero { max-height: 46rem; }
-
-/* 상단 메뉴 왼쪽의 작은 마스코트 */
-.nav-mascot {
-  display: flex;
-  align-items: center;
-  margin-right: 0.45rem;
-
-  img {
-    height: 30px;
-    width: auto;
-    display: block;
-    transition: transform 0.2s ease;
-  }
-}
-.nav-mascot:hover img { transform: translateY(-2px) rotate(-4deg); }
-
-@media (max-width: 575px) {
-  .nav-mascot { display: none; }
-}
-
-/*******************************************************************************
- * 초광폭 보정 — 히어로를 본문과 같은 폭 안에 넣고, 구분선만 화면 끝까지
- ******************************************************************************/
-:root { --page-gutter: max(1.25rem, calc(50vw - 700px)); }
-
-.hero {
-  width: auto;
-  max-width: none;
-  margin-left: 0;
-  padding-left: 0;
-  padding-right: 0;
-  position: relative;
-  border-bottom: none;
-  overflow: visible;
-  min-height: 32rem;
-  max-height: none;
-}
-
-/* 구분선만 화면 끝까지 */
-.hero::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 50vw);
-  right: calc(50% - 50vw);
-  bottom: 0;
-  height: 1px;
-  background: var(--global-divider-color);
-}
-
-.hero-scene { max-width: 620px; }
-
-@media (max-width: 991px) {
-  .hero { min-height: 0; }
-  .hero-scene { max-width: 420px; }
-}
-
-/*******************************************************************************
- * 정리 — 상단 바를 본문 컨테이너와 완전히 같은 규칙으로 (모든 해상도에서 정렬)
- ******************************************************************************/
-#navbar { padding: 0; }
-#navbar > .container {
-  max-width: 1280px;
-  padding-left: 0.9375rem;
-  padding-right: 0.9375rem;
-}
-
-/* 장면 모드가 아닐 때(그림 한 장만)도 상한을 건다 */
-.hero-art > img {
-  max-width: 620px;
-  width: 100%;
-  height: auto;
-  margin-left: auto;
-  display: block;
-}
-
-.hero-art { justify-self: end; }
-
-/*******************************************************************************
- * OpenADMET 구조 맞추기
- *   - 메뉴: 화면 양 끝까지
- *   - 히어로: 글은 컨테이너 기준 위치, 그림은 오른쪽 화면 끝에서 잘림
- ******************************************************************************/
-#navbar > .container {
-  max-width: none;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-}
-
-.hero {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  padding-left: calc(50vw - 640px + 0.9375rem);
-  padding-right: 0;
-  overflow: hidden;
-  grid-template-columns: minmax(0, 620px) 1fr;
-  gap: 2.5rem;
-  border-bottom: 1px solid var(--global-divider-color);
-  min-height: 32rem;
-}
-.hero::after { display: none; }
-
-/* 그림이 오른쪽 끝까지 채우고 화면 밖으로 잘려나가게 */
-.hero-art { justify-self: stretch; align-self: stretch; }
-
-.hero-art > img {
-  max-width: none;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left center;
-  margin-left: 0;
-}
-
-@media (max-width: 1199px) {
-  .hero {
-    padding-left: 0.9375rem;
-    padding-right: 0.9375rem;
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  .hero-art > img { height: auto; max-width: 420px; object-fit: contain; }
-}
-
-/*******************************************************************************
- * Blog 목록 상단 — 나머지 화면과 같은 왼쪽 정렬로
- ******************************************************************************/
-.header-bar {
-  text-align: left;
-  padding: 2.6rem 0 1.8rem;
-  margin-bottom: 0.6rem;
-  border-bottom: 1px solid var(--global-divider-color);
-
-  h1 {
-    font-size: clamp(2rem, 3.3vw, 2.95rem);
-    line-height: 1.18;
-    margin: 0 0 0.6rem;
-    max-width: 20ch;
-  }
-
-  h2 {
-    margin: 0;
-    max-width: 52ch;
-  }
-}
-
-/*******************************************************************************
- * 히어로 글 다듬기 — 줄바꿈 / 간격 리듬
- ******************************************************************************/
-.hero-logo {
-  height: 74px;
-  margin-bottom: 1.45rem;
-}
-
-.hero-tagline {
-  font-size: clamp(1.9rem, 2.95vw, 2.65rem);
-  line-height: 1.22;
-  letter-spacing: -0.011em;
-  font-weight: 700;
-  max-width: 19ch;
-  margin: 0 0 1.15rem;
-  /* 줄 길이를 고르게 나눈다 — 'discovery, from' 같은 토막 방지 */
-  text-wrap: balance;
-}
-
-.hero-desc {
-  max-width: 47ch;
-  font-size: 1.055rem;
-  line-height: 1.68;
-  margin-bottom: 2rem;
-  /* 마지막 줄에 한 단어만 남는 것 방지 */
-  text-wrap: pretty;
-  hyphens: manual;
-
-  p { margin: 0; }
-}
-
-.hero-actions { gap: 0.6rem; }
-
-/* 태그라인을 구(句) 단위로 묶어 'from' 'to' 가 줄 끝에 혼자 남지 않게 */
-.hero-tagline {
-  max-width: 24ch;
-  text-wrap: normal;
-
-  span {
-    display: inline-block;
-  }
-}
-
-/* 테마의 span{color:...} 규칙이 제목 색을 덮던 것 */
-.hero-tagline span { color: inherit; }
-
-/*******************************************************************************
- * 왼쪽 여백 통일 — 창 크기와 무관하게 화면 끝에 붙지 않게
- ******************************************************************************/
-:root {
-  --page-edge: max(2.5rem, calc(50vw - 640px + 2.5rem));
-}
-
-.container {
-  padding-left: 2.5rem;
-  padding-right: 2.5rem;
-}
-
-#navbar > .container {
-  max-width: 1280px;
-  padding-left: 2.5rem;
-  padding-right: 2.5rem;
-}
-
-.hero {
-  padding-left: var(--page-edge);
-}
-
-/* 소개문 세 문단 — 간격은 좁게 */
-.hero-desc p + p { margin-top: 0.55rem; }
-
-@media (max-width: 767px) {
-  .container { padding-left: 1.25rem; padding-right: 1.25rem; }
-  #navbar > .container { padding-left: 1.25rem; padding-right: 1.25rem; }
-  .hero { padding-left: 1.25rem; padding-right: 1.25rem; }
-}
-
-/*******************************************************************************
- * 푸터 — 4단
- ******************************************************************************/
-.site-footer {
-  display: grid;
-  grid-template-columns: 1.6fr repeat(3, 1fr);
-  gap: 2rem;
-  padding: 2.4rem 0 1.6rem;
-  align-items: start;
-}
-
-.sf-logo { height: 34px; width: auto; display: block; margin-bottom: 0.7rem; }
-.site-footer .only-dark  { display: none; }
-.site-footer .only-light { display: block; }
-html[data-theme="dark"] .site-footer {
-  .only-light { display: none; }
-  .only-dark  { display: block; }
-}
-
-.sf-tag {
-  font-size: 0.86rem;
-  margin: 0;
-  color: inherit;
-  opacity: 0.75;
-}
-
-.sf-col h3 {
-  font-family: "Montserrat", "Noto Sans KR", sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin: 0 0 0.6rem;
-  color: inherit;
-  opacity: 0.6;
-}
-
-.sf-col ul { list-style: none; padding: 0; margin: 0; }
-.sf-col li { font-size: 0.86rem; line-height: 1.75; color: inherit; }
-.sf-col a { color: inherit; text-decoration: none; }
-.sf-col a:hover { color: var(--namu-sky); text-decoration: none; }
-.sf-addr { opacity: 0.75; line-height: 1.55; margin-top: 0.3rem; }
-
-.sf-bottom {
-  border-top: 1px solid var(--global-divider-color);
-  padding: 0.9rem 0 0.2rem;
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-
-/* 푸터는 왼쪽 정렬 (가운데 정렬 규칙 해제) */
-footer.sticky-bottom { text-align: left; }
-
-@media (max-width: 767px) {
-  .site-footer { grid-template-columns: 1fr 1fr; gap: 1.6rem; }
-  .sf-brand { grid-column: 1 / -1; }
-}
-
-/* 푸터 정렬 — 테마 기본 가운데정렬을 확실히 끈다 */
-footer.sticky-bottom,
-footer.sticky-bottom .container,
-.site-footer,
-.sf-bottom { text-align: left; }
-
-/* GitHub 링크 */
-.sf-social {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.9rem;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: inherit;
-  text-decoration: none;
-  opacity: 0.85;
-}
-.sf-social:hover { color: var(--namu-sky); opacity: 1; text-decoration: none; }
-.sf-social svg { flex: none; }
-
-/*******************************************************************************
- * 푸터 — 회사 홈페이지(namuict.co.kr) 구조에 맞춤
- *   어두운 띠 · CTA · 로고 · 라벨 붙은 3열 · 구분선 · 저작권
- ******************************************************************************/
+// -----------------------------------------------------------------------------
+// 8. 푸터 — 회사 홈페이지(namuict.co.kr) 구조
+// -----------------------------------------------------------------------------
+// 배경색은 회사 사이트에서 직접 추출한 값. 밝은 화면에서도 어둡게 유지한다.
 .site-foot {
-  background: #020b13;              /* 회사 사이트에서 추출한 값 */
-  color: #c6cfdb;
+  background: #020b13;
   margin-top: 4rem;
-  padding: 4rem 0 1.6rem;
+  padding: 2.8rem 0 1.6rem;
   text-align: left;
   position: sticky;
   top: 100vh;
 }
 
-.site-foot a { color: inherit; text-decoration: none; }
-.site-foot a:hover { color: var(--namu-sky); text-decoration: none; }
+// 테마의 div{color:...} 규칙 때문에 color:inherit 이 본문 검정을 물려받는다.
+// 그래서 색을 명시한다.
+.site-foot,
+.site-foot div,
+.site-foot nav,
+.site-foot a { color: #c6cfdb; }
 
-/* CTA */
-.sf-cta {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2rem;
-  align-items: start;
-  padding-bottom: 3.4rem;
+.site-foot a {
+  text-decoration: none;
+
+  &:hover { color: var(--namu-sky); text-decoration: none; }
 }
 
-.sf-cta h2 {
-  font-family: "Montserrat", "Noto Sans KR", sans-serif;
-  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: #5d6a7c;
-  margin: 0 0 1.1rem;
-}
-
-.sf-cta p { margin: 0; color: #e3e9f0; font-size: 0.95rem; }
-
-.sf-cta-btns { display: flex; gap: 0.75rem; }
-.sf-cta-btns a {
-  display: inline-block;
-  padding: 0.85rem 2.2rem;
-  border: 1px solid #2c3a4d;
-  border-radius: 4px;
-  background: #0d1824;
-  font-size: 0.92rem;
-  white-space: nowrap;
-}
-.sf-cta-btns a:hover { border-color: var(--namu-sky); background: #122235; color: #ffffff; }
-
-/* 로고 */
 .sf-logo { height: 38px; width: auto; display: block; margin-bottom: 1.6rem; }
 
-/* 주소 / 전화 / 이메일 */
 .sf-info {
   display: grid;
   grid-template-columns: 1.5fr 1.6fr 1fr;
   gap: 1.5rem;
   padding-bottom: 1.6rem;
-}
-.sf-info span {
-  display: block;
-  font-size: 0.78rem;
-  color: #74839a;
-  margin-bottom: 0.35rem;
-}
-.sf-info p { margin: 0; font-size: 0.88rem; color: #c6cfdb; }
 
-/* 아래 줄 */
+  span {
+    display: block;
+    font-size: 0.78rem;
+    color: #74839a;
+    margin-bottom: 0.35rem;
+  }
+  p { margin: 0; font-size: 0.88rem; color: #c6cfdb; font-family: var(--font-sans); }
+}
+
 .sf-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -1079,218 +572,10 @@ footer.sticky-bottom .container,
   border-top: 1px solid #1b2634;
   padding-top: 1.3rem;
 }
+
 .sf-copy { font-size: 0.76rem; color: #74839a; letter-spacing: 0.01em; }
 .sf-links { display: flex; flex-wrap: wrap; gap: 1.3rem; font-size: 0.82rem; }
 
 @media (max-width: 991px) {
-  .sf-cta { grid-template-columns: 1fr; }
   .sf-info { grid-template-columns: 1fr; gap: 1rem; }
-}
-
-/* 테마의 div{color:...} 규칙 때문에 inherit 이 검정을 물려받던 것 */
-.site-foot,
-.site-foot div,
-.site-foot nav,
-.site-foot a { color: #c6cfdb; }
-
-.site-foot a:hover { color: var(--namu-sky); }
-.sf-copy { color: #74839a; }
-.sf-info span { color: #74839a; }
-.sf-cta h2 { color: #5d6a7c; }
-.sf-cta p { color: #e3e9f0; }
-.sf-cta-btns a { color: #e3e9f0; }
-.sf-cta-btns a:hover { color: #ffffff; }
-
-/* CTA 블록을 뺐으니 위쪽 여백을 줄인다 */
-.site-foot { padding-top: 2.8rem; }
-
-/* 상단 바 GitHub 아이콘 — 테마 토글과 한 묶음으로 */
-.nav-github {
-  display: flex;
-  align-items: center;
-  margin-left: 0.6rem;
-
-  a {
-    display: flex;
-    align-items: center;
-    color: var(--global-text-color);
-    opacity: 0.75;
-    transition: opacity 0.15s ease, color 0.15s ease;
-  }
-  a:hover { opacity: 1; color: var(--namu-sky); }
-}
-
-@media (max-width: 575px) {
-  .nav-github { margin-left: 0; }
-}
-
-/* 글 칸이 620px 고정인데 글자만 vw로 커져서 넓은 화면에서 줄이 넘어가던 것 */
-.hero-tagline {
-  font-size: clamp(1.7rem, 3.4vw, 2.2rem);
-  max-width: none;
-}
-
-/*******************************************************************************
- * 상단 바 간격 통일 — 항목마다 제각각이던 여백을 하나의 gap 으로
- ******************************************************************************/
-.navbar-nav.navbar-menu-list {
-  align-items: center;
-  gap: 1.5rem;
-}
-
-/* Bootstrap 기본 좌우 패딩을 없애야 gap 이 유일한 간격이 된다 */
-.navbar-menu-list > .nav-item > .nav-link {
-  padding-left: 0;
-  padding-right: 0;
-}
-
-.nav-mascot,
-.nav-github,
-.navbar-menu-list > .toggle-container {
-  margin: 0;
-  display: flex;
-  align-items: center;
-}
-
-.navbar-menu-list > .toggle-container > button {
-  padding: 0;
-  line-height: 0;
-  display: flex;
-  align-items: center;
-}
-
-/* 마스코트는 메뉴 글자와 조금 더 띄운다 */
-.nav-mascot { margin-right: 0.3rem; }
-
-/* 글 상단 — 다른 언어 보기 */
-.post-altlang {
-  margin: 0.4rem 0 1.4rem;
-  font-size: 0.9rem;
-}
-.post-altlang a {
-  color: var(--namu-sky);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-}
-.post-altlang a:hover { border-bottom-color: var(--namu-sky); text-decoration: none; }
-
-/* 상단 바 언어 전환 버튼 */
-.nav-lang .nav-link {
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  border: 1px solid var(--global-divider-color);
-  border-radius: 999px;
-  padding: 0.16rem 0.6rem !important;
-  line-height: 1.5;
-}
-.nav-lang .nav-link:hover { border-color: var(--namu-sky); color: var(--namu-sky); }
-
-/*******************************************************************************
- * 글꼴 — Pretendard (회사 홈페이지와 동일)
- *   한글·영문이 한 서체 안에 있어 섞임이 없다
- ******************************************************************************/
-:root {
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
-               system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-}
-
-body,
-.hero-desc,
-.post-card-desc,
-.sf-info p {
-  font-family: var(--font-sans);
-}
-
-h1, h2, h3, h4, h5, h6,
-.post-title, .page-title,
-.hero-tagline,
-.post-card-title,
-.header-bar h1,
-.header-bar h2,
-.navbar .navbar-brand,
-.sf-col h3,
-.notfound-code,
-.notfound-lead {
-  font-family: var(--font-sans);
-}
-
-/* Pretendard 는 굵기가 촘촘해서 제목은 한 단계 더 굵게 */
-.hero-tagline,
-.header-bar h1,
-.post-card-title,
-.post-title { font-weight: 800; }
-
-/* 자간은 한글에서 과하면 벌어져 보인다 */
-.hero-tagline { letter-spacing: -0.02em; }
-.header-bar h1 { letter-spacing: -0.02em; }
-
-/*******************************************************************************
- * 상단 바 브랜드 — 마스코트 + 로고를 한 덩어리로
- ******************************************************************************/
-.navbar-brand.namuict-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.brand-mascot {
-  height: 30px;            /* 로고(26px)보다 약간 크게 — 머리만 잘린 그림이라 작아 보임 */
-  width: auto;
-  display: block;
-  transition: transform 0.2s ease;
-}
-.navbar-brand.namuict-brand:hover .brand-mascot {
-  transform: translateY(-2px) rotate(-4deg);
-}
-
-@media (max-width: 575px) {
-  .brand-mascot { height: 26px; }
-  .navbar-brand.namuict-brand { gap: 0.4rem; }
-}
-
-/* 마스코트 광학 보정
-   - 로고 무게중심 66.0% vs 마스코트 51.5% → 아래로 내려 맞춤
-   - 마스코트는 상자의 64%만 채우므로 상자를 키워 시각 크기를 맞춤 */
-.brand-mascot {
-  height: 40px;
-  transform: translateY(3px);
-}
-.navbar-brand.namuict-brand:hover .brand-mascot {
-  transform: translateY(1px) rotate(-4deg);
-}
-.navbar-brand.namuict-brand { gap: 0.35rem; }
-
-@media (max-width: 575px) {
-  .brand-mascot { height: 34px; transform: translateY(2.5px); }
-}
-
-/*******************************************************************************
- * 최종 보정 — 뒤에 추가한 규칙들이 앞의 상한을 덮어쓴 것을 바로잡는다
- ******************************************************************************/
-
-/* ① 상단 바를 화면 양 끝까지 */
-#navbar > .container {
-  max-width: none;
-  padding-left: 2rem;
-  padding-right: 2rem;
-}
-
-/* ② 그림: 원본(756px)보다 크게 늘리지 않는다. 늘리면 흐려진다 */
-.hero-art > img {
-  max-width: 560px;
-  width: auto;
-  height: auto;
-  max-height: 100%;
-  object-fit: contain;
-  margin: 0 auto;
-}
-
-.hero-art {
-  justify-items: center;
-  align-items: center;
-}
-
-@media (max-width: 575px) {
-  #navbar > .container { padding-left: 1.25rem; padding-right: 1.25rem; }
 }
