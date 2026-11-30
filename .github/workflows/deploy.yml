@@ -103,6 +103,10 @@ jobs:
           pip3 install --upgrade nbconvert
           export JEKYLL_ENV=production
           bundle exec jekyll build
+      - name: Mark as pre-built (.nojekyll) 🚫
+        # 이미 빌드된 사이트다. 이 파일이 없으면 GitHub Pages 가 Jekyll 로
+        # 한 번 더 처리하려 들고, 그 과정에서 경로가 깨진다.
+        run: touch _site/.nojekyll
       - name: Purge unused CSS 🧹
         run: |
           npm install -g purgecss
