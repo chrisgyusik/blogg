@@ -1264,3 +1264,33 @@ h1, h2, h3, h4, h5, h6,
 @media (max-width: 575px) {
   .brand-mascot { height: 34px; transform: translateY(2.5px); }
 }
+
+/*******************************************************************************
+ * 최종 보정 — 뒤에 추가한 규칙들이 앞의 상한을 덮어쓴 것을 바로잡는다
+ ******************************************************************************/
+
+/* ① 상단 바를 화면 양 끝까지 */
+#navbar > .container {
+  max-width: none;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+/* ② 그림: 원본(756px)보다 크게 늘리지 않는다. 늘리면 흐려진다 */
+.hero-art > img {
+  max-width: 560px;
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.hero-art {
+  justify-items: center;
+  align-items: center;
+}
+
+@media (max-width: 575px) {
+  #navbar > .container { padding-left: 1.25rem; padding-right: 1.25rem; }
+}
