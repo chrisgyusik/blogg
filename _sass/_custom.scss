@@ -280,7 +280,9 @@ html[data-theme="dark"] {
 .hero-art {
   display: grid;
   align-items: center;
-  justify-items: center;
+  // 가운데에 두면 화면이 넓어질수록 글에서 멀어진다. 칸 왼쪽에 붙인다.
+  // (등고선은 칸 전체에 깔리므로 오른쪽이 비지 않는다)
+  justify-items: start;
   background-image: url("../img/contour-tile.svg");
   background-repeat: repeat;
   background-position: left center;
@@ -295,7 +297,7 @@ html[data-theme="dark"] {
     height: auto;
     max-height: 100%;
     object-fit: contain;
-    margin: 0 auto;
+    margin: 0;
     display: block;
   }
 }
