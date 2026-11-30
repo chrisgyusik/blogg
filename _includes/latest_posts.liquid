@@ -1,0 +1,27 @@
+{%- assign want_lang = include.lang | default: page.lang | default: 'en' -%}
+{%- assign limit = include.limit | default: page.latest_posts.limit | default: 3 -%}
+{%- assign posts = site.posts | where_exp: "p", "p.lang == nil or p.lang == want_lang" -%}
+
+<div class="post-cards">
+  {% for post in posts limit: limit %}
+
+    <article class="post-card">
+      <a class="post-card-link" href="{% if post.redirect == blank %}{{ post.url | relative_url }}{% elsif post.redirect contains '://' %}{{ post.redirect }}{% else %}{{ post.redirect | relative_url }}{% endif %}">
+        {% if post.thumbnail %}
+          <div class="post-card-cover">
+            <img src="{{ post.thumbnail | relative_url }}" alt="{{ post.title }}" loading="lazy" />
+          </div>
+        {% endif %}
+        <div class="post-card-body">
+          <p class="post-card-meta">
+            {% if want_lang == 'ko' %}{{ post.date | date: '%Y년 %-m월 %-d일' }}{% else %}{{ post.date | date: '%B %-d, %Y' }}{% endif %}
+            {% if post.categories.size > 0 %}&middot; {{ post.categories | join: ' · ' }}{% endif %}
+          </p>
+          <h3 class="post-card-title">{{ post.title }}</h3>
+          <p class="post-card-desc">{{ post.description }}</p>
+          <span class="post-card-more">{% if want_lang == 'ko' %}읽기{% else %}Read{% endif %} &rarr;</span>
+        </div>
+      </a>
+    </article>
+  {% endfor %}
+</div>

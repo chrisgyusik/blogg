@@ -1,0 +1,95 @@
+<header>
+  <!-- Nav Bar -->
+  <nav id="navbar" class="navbar navbar-light navbar-expand-sm {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
+    <div class="container">
+      <a class="navbar-brand namuict-brand" href="{{ site.baseurl }}/" aria-label="{{ site.title }}">
+        <img class="brand-mascot" src="{{ '/assets/img/deinon-favicon.png' | relative_url }}" alt="" aria-hidden="true" />
+        <img class="brand-logo only-light" src="{{ '/assets/img/namuict-logo.svg' | relative_url }}" alt="{{ site.title }}" />
+        <img class="brand-logo only-dark" src="{{ '/assets/img/namuict-logo-dark.svg' | relative_url }}" alt="{{ site.title }}" />
+      </a>
+      <!-- Navbar Toggle -->
+      <button
+        class="navbar-toggler collapsed navbar-toggler-main"
+        type="button"
+        data-nav-toggle="navbarNav"
+        aria-controls="navbarNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar top-bar"></span>
+        <span class="icon-bar middle-bar"></span>
+        <span class="icon-bar bottom-bar"></span>
+      </button>
+
+      <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav">
+        <ul class="navbar-nav navbar-menu-list flex-nowrap align-items-center">
+          {%- assign cur_lang = page.lang | default: 'en' -%}
+          {%- assign nav_pages = site.pages | where_exp: "p", "p.nav and p.lang == cur_lang" | sort: 'nav_order' -%}
+          {% for p in nav_pages %}
+            {% assign target = p.permalink | remove: 'index.html' %}
+            <li class="nav-item {% if page.url == p.url %}active{% endif %}">
+              <a class="nav-link" href="{{ target | relative_url }}">
+                {{- p.title }}
+                {% if page.url == p.url %}<span class="sr-only">(current)</span>{% endif %}
+              </a>
+            </li>
+          {% endfor %}
+
+          <!-- 언어 전환 -->
+          {% if cur_lang == 'ko' %}
+            {% assign alt = page.alt_url | default: '/' %}
+            {% assign alt_label = 'EN' %}
+          {% else %}
+            {% assign alt = page.alt_url | default: '/ko/' %}
+            {% assign alt_label = 'KO' %}
+          {% endif %}
+          <li class="nav-item nav-lang">
+            <a class="nav-link" href="{{ alt | relative_url }}" hreflang="{% if cur_lang == 'ko' %}en{% else %}ko{% endif %}">{{ alt_label }}</a>
+          </li>
+          {% if site.github_url %}
+            <!-- GitHub -->
+            <li class="nav-item nav-github">
+              <a href="{{ site.github_url }}" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+                <svg viewBox="0 0 16 16" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+                           0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01
+                           1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95
+                           0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0
+                           1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87
+                           3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+              </a>
+            </li>
+          {% endif %}
+          {% if site.search_enabled %}
+            <!-- Search -->
+            <li class="nav-item">
+              <button id="search-toggle" type="button" title="Search" aria-label="Open search">
+                <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span>
+              </button>
+            </li>
+          {% endif %}
+          {% if site.enable_darkmode %}
+            <!-- Toogle theme mode -->
+            <li class="toggle-container">
+              <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme">
+                <i class="fa-half-sun-moon" id="light-toggle-system"></i>
+                <i class="fa-solid fa-moon" id="light-toggle-dark"></i>
+                <i class="fa-solid fa-sun" id="light-toggle-light"></i>
+              </button>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+  {% if site.enable_progressbar %}
+    <!-- Scrolling Progress Bar -->
+    <progress id="progress" value="0">
+      <div class="progress-container">
+        <span class="progress-bar"></span>
+      </div>
+    </progress>
+  {% endif %}
+</header>
