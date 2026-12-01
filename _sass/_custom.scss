@@ -36,16 +36,27 @@
   --global-text-color: #1a1f2b;
 }
 
-html[data-theme="dark"] {
-  --global-theme-color: #4ecbff;
-  --global-hover-color: #4ecbff;
-  --global-highlight-color: #4ecbff;
-}
-
 body {
   font-family: var(--font-sans);
-  font-size: 1.05rem;
+  font-size: var(--fs-base);
   line-height: 1.75;
+  // 테마 기본은 300(Light)인데, strong 도 400 이라 굵게 쓴 데가 거의 티가
+  // 나지 않았다. 본문을 400 으로 올리고 강조는 아래에서 650 으로 준다.
+  font-weight: 400;
+}
+
+strong, b { font-weight: 650; }
+
+// 본문 안의 링크는 색만으로 구분하지 않는다 (색각 이상·저대비 환경)
+.post-content a:not(.btn),
+.hero-desc a,
+.notfound-sub a {
+  color: var(--link-body);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.06em;
+
+  &:hover { color: var(--namu-sky); }
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -56,25 +67,77 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: -0.01em;
 }
 
-html[data-theme="dark"] {
-  h1, h2, h3, h4, h5, h6,
-  .post-title, .page-title { color: var(--namu-sky); }
-}
-
 // -----------------------------------------------------------------------------
 // 2. 레이아웃 골격
 // -----------------------------------------------------------------------------
-// 본문은 1280px 가운데 정렬. 좌우 최소 여백을 둬 화면 끝에 붙지 않게 한다.
+// 본문은 1320px 가운데 정렬. 상단 바 로고와 푸터 배경만 화면 끝까지 쓴다.
+//
+// 기술·연구 블로그 12곳을 2560px 로 실측한 결과 전부 가운데 정렬이었다
+// (Anthropic 1760 · Isomorphic 1520 · HuggingFace 1536 · Vercel 1400 ·
+//  OpenADMET 1320 · DeepMind 1296 · Linear 1280 · Stripe 1080). 왼쪽 정렬은
+// 한 곳도 없었다. 중앙값인 1320px 을 쓴다.
+//
+// 넓은 화면에서 좌우가 비어 보이는 문제는 정렬이 아니라 '띠'로 푼다.
+// OpenADMET·Anthropic 둘 다 배경을 화면 끝까지 가로로 깔고 글만 가운데에
+// 둔다. 눈이 가로 줄무늬를 먼저 읽어서 좌우 여백이 빈 곳으로 읽히지 않는다.
+// 글자 크기 — 사이트 전체가 이 일곱 단계만 쓴다.
+//
+// 종전에는 22종이 섞여 있었다 (12.16 · 12.48 · 12.8 · 13.12 · 13.776 · 14 ·
+// 14.08 · 14.4 · 15.2 · 16.32 · 16.8 · 16.88 …). 0.5px 차이 나는 값들이 많아
+// 의도한 단계가 아니라 그때그때 정한 값들이었다. 푸터 한 곳에만 네 종류가
+// 있었다. 아래 일곱 개로 모은다.
+:root {
+  --fs-xs: 0.78rem;     // 12.5  카드 메타 · 푸터 라벨 · copyright · 목차
+  --fs-sm: 0.875rem;    // 14.0  캡션 · 글 메타 · 태그 · 푸터 링크 · 인라인 코드
+  --fs-md: 0.95rem;     // 15.2  카드 설명 · 푸터 내용 · 코드 블록
+  --fs-base: 1.05rem;   // 16.8  본문 · 목록 · 표 · 버튼 · 메뉴
+  --fs-lg: 1.22rem;     // 19.5  카드 제목
+  --fs-xl: 1.75rem;     // 28.0  h3
+  --fs-2xl: 2rem;       // 32.0  h2
+  --fs-3xl: 2.5rem;     // 40.0  글 제목
+  // 히어로 문구와 목록 머리 제목은 화면 폭에 반응하는 clamp() 라 위 단계 밖이다.
+
+  // 보조 글자색 — 테마 기본 #828282 는 흰 배경에서 3.84:1 로 WCAG AA 미달.
+  // 띠(#f4f7fa) 위에서는 3.57:1 까지 떨어진다.
+  --text-muted: #5a6878;        // 흰 5.70:1 · 띠 5.30:1
+  // 본문 링크 — 브랜드 하늘색 #00aeef 은 흰 배경에서 2.53:1 로 크게 미달한다.
+  // 색조는 유지하면서 어둡게 내린 값.
+  --link-body: #0a6d93;         // 흰 5.80:1 · 띠 5.39:1
+
+  --page-gutter: 2rem;
+  // 1480 = 글칸 620 + 좌우여백 64 + 틈 40 + 그림 756(원본 크기).
+  // 이보다 넓히면 그림이 더 커지지 못하므로 늘어난 폭이 전부 '글↔그림 틈'이
+  // 된다. 즉 좌우 여백을 줄일 수 있는 한계가 여기까지다.
+  --page-max: 1480px;
+  --band-tint: #f4f7fa;        // 히어로·목록 머리의 옅은 띠
+}
+
 .container {
-  padding-left: 2.5rem;
-  padding-right: 2.5rem;
+  max-width: var(--page-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--page-gutter);
+  padding-right: var(--page-gutter);
+}
+
+// 화면 끝까지 가는 띠. 안쪽 글은 본문 컨테이너와 같은 선에 맞춘다.
+// 띠 안쪽 글 시작점 = 화면중앙 - (--page-max / 2) + 여백.
+// $top: true 면 상단 바에 띠를 붙인다. al-folio 기본 레이아웃이 본문 컨테이너에
+// .mt-5(48px) 를 걸어 두어, 그대로 두면 상단 바와 띠 사이에 흰 틈이 남는다.
+@mixin band($top: false) {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  @if $top { margin-top: -3rem; }
+  // 660px(=1320/2) 를 박아 넣으면 --page-max 를 바꿔도 띠만 안 따라온다.
+  padding-left: max(var(--page-gutter), calc(50vw - var(--page-max) / 2 + var(--page-gutter)));
+  padding-right: max(var(--page-gutter), calc(50vw - var(--page-max) / 2 + var(--page-gutter)));
 }
 
 // 내용이 짧은 페이지에서도 푸터가 화면 맨 아래에 오도록
 body { min-height: 100vh; }
 
 @media (max-width: 767px) {
-  .container { padding-left: 1.25rem; padding-right: 1.25rem; }
+  :root { --page-gutter: 1.25rem; }
 }
 
 // -----------------------------------------------------------------------------
@@ -84,9 +147,8 @@ body { min-height: 100vh; }
 #navbar { padding: 0; }
 
 #navbar > .container {
-  max-width: none;
-  padding-left: 2rem;
-  padding-right: 2rem;
+  max-width: none;           // 메뉴는 오른쪽 끝까지
+  padding-right: var(--page-gutter);
 }
 
 .navbar-brand.namuict-brand {
@@ -98,13 +160,6 @@ body { min-height: 100vh; }
   font-weight: 700;
 
   .brand-logo { height: 30px; width: auto; display: block; }
-  .only-dark { display: none; }
-  .only-light { display: block; }
-}
-
-html[data-theme="dark"] .navbar-brand.namuict-brand {
-  .only-light { display: none; }
-  .only-dark { display: block; }
 }
 
 // 마스코트 광학 보정
@@ -123,13 +178,24 @@ html[data-theme="dark"] .navbar-brand.namuict-brand {
 }
 
 // 메뉴 항목 간격을 gap 하나로 통일 (Bootstrap 기본 좌우 패딩은 제거)
+// 항목 사이 틈은 gap 하나로 맞춘다. 다만 KO 알약은 안쪽 여백(0.6rem)이 있어
+// 상자 틈을 24px 로 똑같이 줘도 '글자 ↔ 글자' 틈은 35px 로 벌어진다.
+// 눈은 테두리가 아니라 글자를 기준으로 읽으므로, 알약 좌우만 안쪽 여백만큼
+// 당겨서 글자 기준 리듬을 24px 에 맞춘다.
 .navbar-nav.navbar-menu-list {
   align-items: center;
   gap: 1.5rem;
 }
+.nav-lang {
+  margin-left: -0.55rem;
+  margin-right: -0.55rem;
+}
 .navbar-menu-list > .nav-item > .nav-link {
   padding-left: 0;
   padding-right: 0;
+  // 테마는 지금 보는 쪽(active)만 400, 나머지는 300 을 준다. 색이 이미
+  // 구분해 주므로 굵기까지 다를 필요가 없고, 300 은 16.8px 에서 너무 얇다.
+  font-weight: 400;
 }
 .nav-github,
 .navbar-menu-list > .toggle-container {
@@ -154,10 +220,11 @@ html[data-theme="dark"] .navbar-brand.namuict-brand {
   &:hover { opacity: 1; color: var(--namu-sky); }
 }
 
-.nav-lang .nav-link {
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+// 선택자 급(specificity)을 .navbar-menu-list > .nav-item > .nav-link 보다 높인다
+.navbar-menu-list > .nav-item.nav-lang > .nav-link {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.05em;
   border: 1px solid var(--global-divider-color);
   border-radius: 999px;
   padding: 0.16rem 0.6rem !important;
@@ -167,7 +234,6 @@ html[data-theme="dark"] .navbar-brand.namuict-brand {
 }
 
 @media (max-width: 575px) {
-  #navbar > .container { padding-left: 1.25rem; padding-right: 1.25rem; }
   .navbar-brand.namuict-brand .brand-logo { height: 26px; }
   .brand-mascot { height: 34px; transform: translateY(2.5px); }
 }
@@ -186,11 +252,9 @@ html[data-theme="dark"] .navbar-brand.namuict-brand {
   overflow: hidden;
   border-bottom: 1px solid var(--global-divider-color);
 
-  // 화면 폭 전체로 펼치되, 글 시작점은 본문 컨테이너와 같은 선에 둔다
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  padding-left: max(2.5rem, calc(50vw - 640px + 2.5rem));
-  padding-right: 0;
+  // 배경은 화면 끝까지, 글과 그림은 가운데 1320px 안에.
+  @include band($top: true);
+  background: var(--band-tint);
 }
 
 .hero-copy {
@@ -203,18 +267,11 @@ html[data-theme="dark"] .navbar-brand.namuict-brand {
   width: auto;
   margin-bottom: 1.45rem;
 }
-.hero-copy .only-dark { display: none; }
-.hero-copy .only-light { display: block; }
-html[data-theme="dark"] .hero-copy {
-  .only-light { display: none; }
-  .only-dark { display: block; }
-}
-
 // 글 칸이 620px 고정이므로 글자 크기를 화면 폭에 비례시키면 안 된다.
 // (그러면 넓은 화면에서 글자만 커져 줄이 넘어간다)
 .hero-tagline {
   font-family: var(--font-sans);
-  font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+  font-size: clamp(1.7rem, 3.4vw, 2.2rem);   // h1 급 — 스케일 밖의 반응형 값
   font-weight: 800;
   line-height: 1.22;
   letter-spacing: -0.02em;
@@ -225,12 +282,10 @@ html[data-theme="dark"] .hero-copy {
   // 문구를 구(句) 단위 inline-block 으로 묶어 전치사가 줄 끝에 남지 않게 한다
   span { display: inline-block; color: inherit; }
 }
-html[data-theme="dark"] .hero-tagline { color: #ffffff; }
-
 .hero-desc {
   max-width: 47ch;
-  font-size: 1.055rem;
-  line-height: 1.68;
+  font-size: var(--fs-base);
+  line-height: 1.68;   // 들머리 글이라 본문(1.75)보다 조금 좁힌다
   margin-bottom: 2rem;
   text-wrap: pretty;
   hyphens: manual;
@@ -239,15 +294,13 @@ html[data-theme="dark"] .hero-tagline { color: #ffffff; }
   p + p { margin-top: 0.55rem; }
   strong { color: var(--namu-navy); }
 }
-html[data-theme="dark"] .hero-desc strong { color: var(--namu-sky); }
-
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
 .hero-btn {
   display: inline-block;
   padding: 0.78rem 1.6rem;
   border-radius: 999px;
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   text-decoration: none;
   border: 1.5px solid transparent;
@@ -270,30 +323,18 @@ html[data-theme="dark"] .hero-desc strong { color: var(--namu-sky); }
   &:hover { border-color: var(--namu-sky); color: var(--namu-sky); }
 }
 
-html[data-theme="dark"] {
-  .hero-btn-solid { background: var(--namu-sky); color: #04243d; }
-  .hero-btn-solid:hover { background: #ffffff; color: #012b5d; }
-}
-
-// 오른쪽 배경 — 등고선 타일. 주기함수로 만들어 이어붙여도 끊기지 않는다.
-// 화면이 넓어지면 선이 굵어지는 게 아니라 타일이 더 깔린다.
+// 오른쪽 칸 — 그림만 놓는다. 등고선 배경은 뺐다.
 .hero-art {
   display: grid;
   align-items: center;
   // 가운데에 두면 화면이 넓어질수록 글에서 멀어진다. 칸 왼쪽에 붙인다.
-  // (등고선은 칸 전체에 깔리므로 오른쪽이 비지 않는다)
   justify-items: start;
-  background-image: url("../img/contour-tile.svg");
-  background-repeat: repeat;
-  background-position: left center;
-  background-size: 520px 520px;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 100%);
 
   // 원본(756px)보다 크게 늘리지 않는다. 늘리면 화질이 깨진다.
   > img {
-    max-width: 560px;
-    width: auto;
+    max-width: 756px;
+    width: 100%;
+    justify-self: end;      // 가운데 칸 안에서는 오른쪽 끝에 맞춘다
     height: auto;
     max-height: 100%;
     object-fit: contain;
@@ -302,31 +343,18 @@ html[data-theme="dark"] {
   }
 }
 
-html[data-theme="dark"] .hero-art {
-  opacity: 0.78;
-
-  > img { filter: brightness(0.82) contrast(1.04) saturate(1.15); }
-}
-
-@media (max-width: 1199px) {
+// 두 칸을 991px 까지 버틴다. 1100px 쯤에서 한 칸으로 무너지면 글 아래에
+// 420px 짜리 그림만 덩그러니 남아 빈 공간이 크게 생긴다.
+@media (max-width: 991px) {
   .hero {
     grid-template-columns: 1fr;
     min-height: 0;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
   }
   .hero-logo { height: 58px; margin-bottom: 1.2rem; }
-  .hero-art {
-    background-image: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-
-    > img { max-width: 420px; }
-  }
+  .hero-art > img { max-width: 420px; }
 }
 
 @media (max-width: 767px) {
-  .hero { padding-left: 1.25rem; padding-right: 1.25rem; }
 
   // 좁은 화면에서는 장식이 자리만 차지하고, 420px 그림이 화면을 넘친다
   .hero-art { display: none; }
@@ -335,11 +363,19 @@ html[data-theme="dark"] .hero-art {
 // -----------------------------------------------------------------------------
 // 5. 글 목록 카드
 // -----------------------------------------------------------------------------
+// 홈의 구역 제목('Latest posts'). 테마가 위 여백을 0 으로 두어 히어로 띠의
+// 아래선에 그대로 붙어 있었다 — 위 0px / 아래 32px 로 한쪽으로 쏠려 있었다.
+// 제목은 위쪽 구역과 떨어지고 자기 내용(카드)에는 가까워야 한다.
+.post > article > h2 {
+  margin-top: 3.5rem;
+  margin-bottom: 0;
+}
+
 .post-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: 1.75rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 
 // 글이 하나뿐일 때는 가로형 (그림 왼쪽 / 글 오른쪽)
@@ -386,8 +422,8 @@ html[data-theme="dark"] .hero-art {
 .post-card-body { padding: 1.1rem 1.25rem 1.35rem; }
 
 .post-card-meta {
-  font-size: 0.8rem;
-  color: var(--global-text-color-light);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
   margin-bottom: 0.4rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -395,22 +431,20 @@ html[data-theme="dark"] .hero-art {
 
 .post-card-title {
   font-family: var(--font-sans);
-  font-size: 1.22rem;
+  font-size: var(--fs-lg);
   font-weight: 800;
   margin: 0 0 0.5rem;
   line-height: 1.35;
   color: var(--namu-navy);
 }
-html[data-theme="dark"] .post-card-title { color: var(--namu-sky); }
-
 .post-card-desc {
   font-family: var(--font-sans);
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   color: var(--global-text-color);
   margin-bottom: 0.75rem;
 }
 
-.post-card-more { font-size: 0.9rem; font-weight: 600; color: var(--namu-sky); }
+.post-card-more { font-size: var(--fs-sm); font-weight: 600; color: var(--link-body); }
 
 @media (max-width: 768px) {
   .post-cards { grid-template-columns: 1fr; gap: 1.25rem; }
@@ -424,14 +458,21 @@ html[data-theme="dark"] .post-card-title { color: var(--namu-sky); }
 // 6. 글 목록 상단 / 본문
 // -----------------------------------------------------------------------------
 // Blog 목록 상단은 테마 기본이 가운데 정렬이라 나머지 화면과 어긋난다.
+// 히어로와 같은 띠를 깔아 목록 페이지에도 가로 줄이 생기게 한다.
 .header-bar {
+  @include band($top: true);
+  background: var(--band-tint);
   text-align: left;
-  padding: 2.6rem 0 1.8rem;
-  margin-bottom: 0.6rem;
+  padding-top: 3.2rem;
+  padding-bottom: 2.6rem;
+  margin-bottom: 2.4rem;
   border-bottom: 1px solid var(--global-divider-color);
 
   h1 {
     font-family: var(--font-sans);
+    // 테마는 이 제목만 강조색(하늘색)으로 칠한다. 사이트의 다른 제목은 전부
+    // 남색이라 혼자 튀고, 띠를 옅은 청회색으로 깐 뒤로는 파랑 위 파랑이 됐다.
+    color: var(--namu-navy);
     font-size: clamp(2rem, 3.3vw, 2.95rem);
     font-weight: 800;
     line-height: 1.18;
@@ -442,25 +483,63 @@ html[data-theme="dark"] .post-card-title { color: var(--namu-sky); }
 
   h2 {
     font-family: var(--font-sans);
-    font-size: 1.05rem;
+    font-size: var(--fs-base);
     font-weight: 400;
     line-height: 1.6;
-    color: var(--global-text-color-light);
+    color: var(--text-muted);
     margin: 0;
     max-width: 52ch;
   }
 }
-html[data-theme="dark"] .header-bar h2 { color: var(--global-text-color-light); }
+.post-title { font-size: var(--fs-3xl); font-weight: 800; line-height: 1.2; }
 
-.post-title { font-weight: 800; }
+// 테마 기본 1.2rem(19.2) 은 스케일에 없던 값이다
+blockquote { font-size: var(--fs-lg); line-height: 1.6; }
+
+// 읽는 칸 폭 — 실제 글 페이지를 2560px 에서 실측한 값에 맞춘다.
+//   HuggingFace 832 · Anthropic 720 · 3billion 640 · Linear 624 · DeepMind 616
+// 740px 이면 영문 약 88자 / 한글 약 44자로 양쪽 다 적정 범위에 든다.
+// 표는 .table-responsive 안에서 따로 가로 스크롤되므로 같이 묶어도 된다.
+.post-header,
+.post-content {
+  max-width: 740px;
+}
 
 .post-content {
-  h2 { margin-top: 2.2rem; }
-  h3 { margin-top: 1.6rem; }
+  // 제목은 위 구역과 떨어지고 자기 내용에는 붙어야 한다.
+  // 테마 기본 아래여백 8px 은 32px 짜리 제목에 비해 너무 좁았다.
+  h2 { font-size: var(--fs-2xl); margin-top: 2.6rem; margin-bottom: 0.75rem; }
+  h3 { font-size: var(--fs-xl); margin-top: 1.9rem; margin-bottom: 0.5rem; }
+
+  // 인라인 코드는 0.82em 이라 본문 옆에서 유난히 작았다
+  code {
+    font-size: var(--fs-sm);
+    padding: 0.12em 0.34em;
+    border-radius: 4px;
+  }
+
+  // 코드 블록은 본문과 같은 16.8px/1.75 였다 — 코드에는 너무 크고 느슨하다
+  pre {
+    font-size: var(--fs-md);
+    line-height: 1.6;
+    padding: 0.85rem 1rem;
+    border-radius: 6px;
+    code { font-size: inherit; padding: 0; background: none; }
+  }
+}
+
+// '항목 : 값' 2칸 표는 머리글이 필요 없다. 그런데 마크다운에서 머리글 줄을
+// 비우면 kramdown 이 빈 칸에 &nbsp; 를 채워 넣어, 글자 없는 하늘색 띠만 남는다.
+// CSS 로는 '공백만 든 칸'을 고를 수 없어서, 글에 {: .table-plain} 을 달고
+// 여기서 머리글 줄을 숨긴다.
+.table-plain thead {
+  display: none;
 }
 
 table {
   border-collapse: collapse;
+  font-size: var(--fs-base);
+  line-height: 1.5;      // 본문 1.75 를 그대로 받아 칸이 과하게 높았다
 
   th {
     background: rgba(0, 174, 239, 0.08);
@@ -469,9 +548,20 @@ table {
   }
   td, th { padding: 0.5rem 0.75rem; }
 }
-html[data-theme="dark"] table th { color: var(--namu-sky); }
+figcaption, .caption {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
 
-figcaption, .caption { font-size: 0.88rem; color: #6b7280; }
+// 글 머리의 날짜·태그 줄
+.post-meta, .post-tags, .post-description { font-size: var(--fs-sm); }
+.post-meta { color: var(--text-muted); }
+
+// 오른쪽 목차
+// 테마가 `#toc-sidebar .toc-link` 로 선언한다 — ID 가 들어가 있어
+// 클래스만으로는 못 누른다. 같은 선택자로 맞춘다.
+#toc-sidebar .toc-link, .toc-link.toc-link { font-size: var(--fs-xs); }
 
 // -----------------------------------------------------------------------------
 // 7. 404
@@ -490,10 +580,6 @@ figcaption, .caption { font-size: 0.88rem; color: #6b7280; }
   justify-self: center;
   filter: drop-shadow(0 18px 30px rgba(1, 43, 93, 0.18));
 }
-html[data-theme="dark"] .notfound-figure {
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
-}
-
 .notfound-code {
   font-family: var(--font-sans);
   font-size: 4.2rem;
@@ -505,14 +591,12 @@ html[data-theme="dark"] .notfound-figure {
 
 .notfound-lead {
   font-family: var(--font-sans);
-  font-size: 1.5rem;
+  font-size: var(--fs-xl);
   font-weight: 800;
   color: var(--namu-navy);
   margin: 0 0 0.5rem;
 }
-html[data-theme="dark"] .notfound-lead { color: #ffffff; }
-
-.notfound-sub { color: var(--global-text-color-light); margin-bottom: 1.8rem; }
+.notfound-sub { color: var(--text-muted); margin-bottom: 1.8rem; }
 
 .notfound-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 
@@ -558,11 +642,11 @@ html[data-theme="dark"] .notfound-lead { color: #ffffff; }
 
   span {
     display: block;
-    font-size: 0.78rem;
+    font-size: var(--fs-xs);
     color: #74839a;
     margin-bottom: 0.35rem;
   }
-  p { margin: 0; font-size: 0.88rem; color: #c6cfdb; font-family: var(--font-sans); }
+  p { margin: 0; font-size: var(--fs-md); color: #c6cfdb; font-family: var(--font-sans); }
 }
 
 .sf-bottom {
@@ -575,8 +659,8 @@ html[data-theme="dark"] .notfound-lead { color: #ffffff; }
   padding-top: 1.3rem;
 }
 
-.sf-copy { font-size: 0.76rem; color: #74839a; letter-spacing: 0.01em; }
-.sf-links { display: flex; flex-wrap: wrap; gap: 1.3rem; font-size: 0.82rem; }
+.sf-copy { font-size: var(--fs-xs); color: #74839a; letter-spacing: 0.01em; }
+.sf-links { display: flex; flex-wrap: wrap; gap: 1.3rem; font-size: var(--fs-sm); }
 
 @media (max-width: 991px) {
   .sf-info { grid-template-columns: 1fr; gap: 1rem; }

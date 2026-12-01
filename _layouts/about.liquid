@@ -5,8 +5,7 @@ layout: default
   {% assign newest = site.posts | first %}
   <section class="hero">
     <div class="hero-copy">
-      <img class="hero-logo only-light" src="{{ '/assets/img/namuict-logo.svg' | relative_url }}" alt="{{ site.title }}" />
-      <img class="hero-logo only-dark" src="{{ '/assets/img/namuict-logo-dark.svg' | relative_url }}" alt="{{ site.title }}" />
+      <img class="hero-logo" src="{{ '/assets/img/namuict-logo.svg' | relative_url }}" alt="{{ site.title }}" />
       {% if page.tagline %}<p class="hero-tagline">{{ page.tagline }}</p>{% endif %}
       <div class="hero-desc">{{ content }}</div>
       {% if page.actions %}
@@ -24,18 +23,15 @@ layout: default
     </div>
     <div class="hero-art" aria-hidden="true">
       {% assign art_l = page.hero_art | default: 'hero-pattern.svg' %}
-      {% assign art_d = page.hero_art_dark | default: page.hero_art | default: 'hero-pattern-dark.svg' %}
       {% if page.hero_figure %}
         <div class="hero-scene">
           <span class="hero-halo"></span>
-          <img class="hero-scene-bg only-light" src="{{ art_l | prepend: '/assets/img/' | relative_url }}" alt="" />
-          <img class="hero-scene-bg only-dark" src="{{ art_d | prepend: '/assets/img/' | relative_url }}" alt="" />
+          <img class="hero-scene-bg" src="{{ art_l | prepend: '/assets/img/' | relative_url }}" alt="" />
           <span class="hero-ground"></span>
           <img class="hero-figure" src="{{ page.hero_figure | prepend: '/assets/img/' | relative_url }}" alt="" />
         </div>
       {% else %}
-        <img class="only-light" src="{{ art_l | prepend: '/assets/img/' | relative_url }}" alt="" />
-        <img class="only-dark" src="{{ art_d | prepend: '/assets/img/' | relative_url }}" alt="" />
+        <img src="{{ art_l | prepend: '/assets/img/' | relative_url }}" alt="" />
       {% endif %}
     </div>
   </section>
