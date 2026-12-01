@@ -8,7 +8,7 @@ alt_url: /blog/2026/pxr-blind-challenge/
 description: OpenADMET PXR 블라인드 챌린지에 공개 co-folding 모델 네 개로 참가했습니다. 재학습 없이 Tier 1 — 1위와 통계적으로 구분되지 않는 그룹에 들었습니다.
 tags: co-folding 구조예측
 categories: 챌린지
-thumbnail: assets/img/post-pxr-funnel.png
+thumbnail: assets/img/post-pxr-oa-engagement.png
 toc:
   sidebar: right
   collapse: expanded
@@ -31,21 +31,30 @@ toc:
 | 테스트셋 | 신규 X-ray 결정구조 184개 |
 | 주 지표 | LDDT-PLI |
 | 보조 지표 | BiSyRMSD |
+{: .table-plain}
 
 정답은 마감까지 공개되지 않았습니다. 리간드마다 pose 하나씩 제출했고, 주최측이 채점할
 때까지 아무것도 볼 수 없었습니다.
 
 ## PXR이 왜 어려운가
 
-PXR은 이물질 감지 수용체입니다. 서로 닮지 않은 화합물을 폭넓게 받아들이는 게 역할이고,
+PXR은 몸에 들어온 외래 물질을 감지하는 수용체입니다. 서로 닮지 않은 화합물을 폭넓게 받아들이는 게 역할이고,
 그래서 리간드 결합 포켓이 크고 유연합니다. 구조 예측에는 두 가지가 따라옵니다.
 
-**참조 구조 하나로는 부족합니다.** 어떤 리간드에 맞는 포켓 모양이 다음 리간드에는
-안 맞습니다. 결정구조 하나에 도킹하면 그 구조의 유도적합(induced fit)을 그대로
+**참조 구조 하나를 템플릿으로 쓰면 잘 안 됩니다.** 어떤 리간드에 맞는 포켓 모양이
+다음 리간드에는 안 맞습니다. 결정구조 하나에 도킹하면 그 구조의 유도적합(induced fit)을 그대로
 물려받습니다.
 
-**그리고 신뢰도가 정작 중요한 데서 흔들립니다.** 포켓이 여러 모양을 가질 수 있으면,
-모델은 *이* 리간드가 고르지 않은 모양에 대해서도 확신할 수 있습니다.
+**그리고 모델의 신뢰도가 하필 중요한 경우에 믿을 게 못 됩니다.** 포켓이 여러 모양을
+가질 수 있으면, 모델이 확신하는 모양이 정작 이 리간드가 고른 모양이 아닐 수 있습니다.
+
+리간드가 유연할수록 치르는 대가는 주최측의 사후 분석에도 나옵니다. 우리 제출물만이 아니라
+전체 참가자에 걸친 결과입니다.
+
+{% include figure.liquid loading="eager" path="assets/img/post-pxr-oa-lddt-flexibility.png" class="img-fluid" alt="전체 참가자 기준, 리간드 회전가능결합 수와 작용기 유무에 따른 화합물별 LDDT-PLI" %}
+<div class="caption">OpenADMET, <em>Fantastic Poses and Can We Even Find Them?</em> (2026),
+Figure 3 [2]. CC BY 4.0. 화합물별 LDDT-PLI 중앙값은 회전가능결합 1개에서 약 0.80,
+10개에서 약 0.39 로 떨어집니다.</div>
 
 ## 무엇을 만들었나
 
@@ -90,8 +99,8 @@ ESMFold2 42. 어느 하나가 독식하지 않았습니다.
 3. z-score가 가장 높은 모델의 pose를 제출한다
 
 **두 번째 단계가 핵심입니다.** 신뢰도 원값은 모델끼리 비교할 수 없습니다. 분포가 제각각이기
-때문입니다. 모델별로 먼저 정규화하면 *"이 모델이 이 리간드에 유난히 확신한다"* 가
-*"이 모델은 원래 숫자가 높게 나온다"* 를 이깁니다.
+때문입니다. 모델별로 먼저 정규화하면 *"이 모델은 원래 숫자가 높게 나온다"* 에 가려져 있던
+*"이 모델이 이 리간드에 유난히 확신한다"* 가 드러납니다.
 
 여기에 더해, 신뢰도가 낮은 꼬리 쪽 리간드 8개는 Protenix로 별도 rescue를 돌렸습니다.
 
@@ -105,6 +114,7 @@ ESMFold2 42. 어느 하나가 독식하지 않았습니다.
 | BiSyRMSD | **3.8639 ± 0.2025** |
 | 순위 | 7 |
 | 등급 | **Tier 1** |
+{: .table-plain}
 
 공식 구조 리더보드의 Tier 1 전체입니다 [1].
 
@@ -172,5 +182,7 @@ LDDT-PLI가 아니라 pose 정확도로 보면, 제출한 top-1 pose가 결정�
 [2] OpenADMET. *Fantastic Poses and Can We Even Find Them? What We Learned About PXR
 Structure Prediction in Our Recent Challenge.* 2026년 10월 16일.
 doi:[10.5281/zenodo.23408091](https://doi.org/10.5281/zenodo.23408091)
+
+이 글의 카드 이미지는 [1]의 커뮤니티 참여 추이 그림이다. CC BY 4.0.
 
 제출물: [github.com/chrisgyusik/PXR_challenge](https://github.com/chrisgyusik/PXR_challenge)

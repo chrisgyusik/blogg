@@ -7,7 +7,7 @@ alt_url: /ko/blog/2026/pxr-blind-challenge/
 description: We entered the OpenADMET PXR Blind Challenge with four public co-folding models and no training of our own. The ensemble placed in Tier 1 — statistically indistinguishable from the top entry.
 tags: co-folding structure-prediction
 categories: challenges
-thumbnail: assets/img/post-pxr-funnel.png
+thumbnail: assets/img/post-pxr-oa-engagement.png
 toc:
   sidebar: right
   collapse: expanded
@@ -32,6 +32,7 @@ how to pick one.
 | Test set | 184 new X-ray crystal structures |
 | Primary metric | LDDT-PLI |
 | Secondary metric | BiSyRMSD |
+{: .table-plain}
 
 The answers stayed sealed until the challenge closed. We submitted one pose per ligand
 and saw nothing until the organizers scored us.
@@ -49,6 +50,14 @@ structure's induced fit.
 And model confidence becomes unreliable in exactly the cases that matter. When the
 pocket can adopt many shapes, a model can be confident about a shape that is not the one
 this ligand selects.
+
+The organizers' own post-challenge analysis shows the cost of ligand flexibility across
+every entry, not just ours.
+
+{% include figure.liquid loading="eager" path="assets/img/post-pxr-oa-lddt-flexibility.png" class="img-fluid" alt="Per-compound LDDT-PLI by ligand rotatable bond count and by functional group presence, across all challenge entries" %}
+<div class="caption">OpenADMET, <em>Fantastic Poses and Can We Even Find Them?</em> (2026),
+Figure 3 [2]. CC BY 4.0. Median per-compound LDDT-PLI falls from about 0.80 at one
+rotatable bond to about 0.39 at ten.</div>
 
 ## What we built
 
@@ -110,6 +119,7 @@ The official leaderboard:
 | BiSyRMSD | **3.8639 ± 0.2025** |
 | Rank | 7 |
 | Tier | **1** |
+{: .table-plain}
 
 The official structure leaderboard, Tier 1 in full [1]:
 
@@ -182,5 +192,7 @@ next post covers what we tried and what happened.
 [2] OpenADMET. *Fantastic Poses and Can We Even Find Them? What We Learned About PXR
 Structure Prediction in Our Recent Challenge.* 16 October 2026.
 doi:[10.5281/zenodo.23408091](https://doi.org/10.5281/zenodo.23408091)
+
+The card image for this post is the community-engagement chart from [1], CC BY 4.0.
 
 Our submission: [github.com/chrisgyusik/PXR_challenge](https://github.com/chrisgyusik/PXR_challenge)
