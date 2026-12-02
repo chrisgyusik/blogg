@@ -33,6 +33,12 @@ slug:
   encoding: ascii
   clean_accents: true
 
+output:
+  # 비워 둔 칸을 `tags: ''` 처럼 빈 값으로 적지 않고 아예 빼 버린다.
+  # 이걸 켜지 않으면 태그를 안 쓴 글에도 tags/categories/alt_url 이
+  # 빈 문자열로 들어가, 손으로 쓴 기존 글과 모양이 달라진다.
+  omit_empty_optional_fields: true
+
 collections:
   # ---------------------------------------------------------------------------
   # 영문 글
