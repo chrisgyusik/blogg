@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Sveltia CMS 설정 — NamuICT Research 블로그
+#
+# 이 파일을 고치면 GitHub Actions 가 사이트를 다시 빌드한다
+# (.github/workflows/deploy.yml 의 paths 에 "**.yml" 이 들어 있다).
+
+backend:
+  name: github
+  repo: chrisgyusik/blogg
+  branch: main
+  # 토큰 로그인만 띄운다.
+  # "Sign In with GitHub" 버튼은 중계 서버(Cloudflare Worker)가 있어야 작동하는데
+  # 아직 안 띄웠으므로, 눌러도 실패하는 버튼을 보여주지 않는다.
+  # 나중에 Worker 를 띄우면 여기에 base_url 을 적고 oauth 를 추가하면 된다.
+  auth_methods: [token]
+
+# 저장하면 바로 공개되지 않고 Pull Request 로 들어간다.
+# Publish 를 눌러야 main 에 합쳐지고 사이트에 반영된다.
+#
+# 주의: 이 방식은 토큰에 "Pull requests: read and write" 권한이 있어야 한다.
+# 권한이 없으면 글은 작업 브랜치에 커밋되지만 PR 을 못 열고
+# "Resource not accessible by personal access token" 으로 실패한다.
+publish_mode: editorial_workflow
+
+# 그림을 끌어다 놓으면 저장되는 곳과, 글 안에 적히는 경로.
+# 기존 글의 thumbnail 이 `assets/img/...` (앞 슬래시 없음) 형식이라 그대로 맞춘다.
+media_folder: /assets/img
+public_folder: assets/img
+
+slug:
+  # 한글이 파일 이름에 들어가면 Jekyll 빌드가 깨질 수 있다.
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ---------------------------------------------------------------------------
+  # 영문 글
+  # ---------------------------------------------------------------------------
+  - name: posts_en
+    label: Posts (English)
+    label_singular: English post
+    description: 영문 글. 저장하면 Pull Request 로 들어갑니다.
+    folder: _posts
+    create: true
+    # _posts 에 영문·한국어가 섞여 있으므로 lang 값으로 목록을 나눈다.
+    filter: { field: lang, value: en }
+    # Jekyll 은 _posts 파일 이름이 YYYY-MM-DD-제목 형식이어야 인식한다.
+    # 날짜는 date 칸에서 가져오고, 뒷부분은 "주소용 이름" 칸에서 가져온다.
+    slug: "{{date | date('YYYY-MM-DD')}}-{{fields.url_slug}}"
+    # 사이트 기본 permalink 가 /blog/:year/:title/ 이라 이 주소로 게시된다.
+    preview_path: "blog/{{year}}/{{fields.url_slug}}/"
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: 2026년, field: date, pattern: "2026" }
+    fields:
+      - { name: layout, widget: hidden, default: post }
+      - { name: lang, widget: hidden, default: en }
+      - { name: title, label: 제목, widget: string }
+      - {
+          name: date,
+          label: 날짜,
+          widget: datetime,
+          format: "YYYY-MM-DD HH:mm:ss",
+          default: "{{now}}",
+          hint: 이 날짜가 파일 이름과 주소의 연도에 들어갑니다. 미래 날짜로 두면 사이트에 안 보입니다.,
+        }
+      - {
+          name: url_slug,
+          label: 주소용 영문 이름,
+          widget: string,
+          pattern:
+            [
+              "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "영문 소문자·숫자·하이픈만 쓸 수 있습니다",
+            ],
+          hint: "주소에 들어갑니다. 예: keap1-nrf2-peptide-design → /blog/2026/keap1-nrf2-peptide-design/ · 기존 글을 열었다면 파일 이름에서 날짜를 뺀 부분을 그대로 적으세요.",
+        }
+      - {
+          name: description,
+          label: 요약,
+          widget: text,
+          hint: 카드 목록과 검색 결과에 나옵니다. 한두 문장.,
+        }
+      - {
+          name: tags,
+          label: 태그,
+          widget: string,
+          required: false,
+          hint: "공백으로 구분합니다. 예: peptide-design protein-design",
+        }
+      - {
+          name: categories,
+          label: 분류,
+          widget: string,
+          required: false,
+          hint: "공백으로 구분합니다. 예: design",
+        }
+      - {
+          name: thumbnail,
+          label: 대표 그림,
+          widget: image,
+          required: false,
+          hint: 카드 목록에 쓰입니다. 저작권 표기가 필요한 그림이면 글 안에 출처를 적으세요.,
+        }
+      - {
+          name: alt_url,
+          label: 한국어판 주소,
+          widget: string,
+          required: false,
+          hint: "한국어판이 있으면 적습니다. 예: /ko/blog/2026/keap1-nrf2-peptide-design/",
+        }
+      - { name: toc, widget: hidden, default: { sidebar: right, collapse: expanded } }
+      - {
+          name: body,
+          label: 본문,
+          widget: markdown,
+          # raw 를 먼저 둬서 기본 모드로 만든다.
+          # 리치텍스트 모드는 표의 정렬 지정(|---:|)을 지운다 — Keap1 글이 쓰고 있다.
+          # Liquid 태그({% include figure.liquid %})도 raw 에서 안전하다.
+          modes: [raw, rich_text],
+        }
+
+  # ---------------------------------------------------------------------------
+  # 한국어 글
+  # ---------------------------------------------------------------------------
+  - name: posts_ko
+    label: 글 (한국어)
+    label_singular: 한국어 글
+    description: 한국어 글. 저장하면 Pull Request 로 들어갑니다.
+    folder: _posts
+    create: true
+    filter: { field: lang, value: ko }
+    # 영문판과 같은 폴더를 쓰므로 파일 이름이 겹치지 않게 -ko 를 붙인다.
+    slug: "{{date | date('YYYY-MM-DD')}}-{{fields.url_slug}}-ko"
+    preview_path: "ko/blog/{{year}}/{{fields.url_slug}}/"
+    # 파일 이름이 -ko 로 끝나므로 사이트 기본 permalink 로는 /blog/2026/...-ko/ 가 된다.
+    # 그래서 한국어 글은 permalink 를 직접 적어야 하는데,
+    # 이 옵션이 preview_path 값을 permalink 에 자동으로 써 준다.
+    permalink_field: true
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    fields:
+      - { name: layout, widget: hidden, default: post }
+      - { name: lang, widget: hidden, default: ko }
+      - { name: title, label: 제목, widget: string }
+      - {
+          name: date,
+          label: 날짜,
+          widget: datetime,
+          format: "YYYY-MM-DD HH:mm:ss",
+          default: "{{now}}",
+          hint: 이 날짜가 파일 이름과 주소의 연도에 들어갑니다. 미래 날짜로 두면 사이트에 안 보입니다.,
+        }
+      - {
+          name: url_slug,
+          label: 주소용 영문 이름,
+          widget: string,
+          pattern:
+            [
+              "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "영문 소문자·숫자·하이픈만 쓸 수 있습니다",
+            ],
+          hint: "제목이 한글이라도 주소는 영문으로 적습니다. 예: keap1-nrf2-peptide-design → /ko/blog/2026/keap1-nrf2-peptide-design/ · 기존 글을 열었다면 permalink 에 적힌 이름을 그대로 쓰세요.",
+        }
+      - { name: description, label: 요약, widget: text, hint: 카드 목록에 나옵니다. 한두 문장. }
+      - {
+          name: tags,
+          label: 태그,
+          widget: string,
+          required: false,
+          hint: "공백으로 구분합니다. 예: 펩타이드설계 단백질설계",
+        }
+      - {
+          name: categories,
+          label: 분류,
+          widget: string,
+          required: false,
+          hint: "공백으로 구분합니다. 예: 설계",
+        }
+      - { name: thumbnail, label: 대표 그림, widget: image, required: false }
+      - {
+          name: alt_url,
+          label: 영문판 주소,
+          widget: string,
+          required: false,
+          hint: "영문판이 있으면 적습니다. 예: /blog/2026/keap1-nrf2-peptide-design/",
+        }
+      - { name: toc, widget: hidden, default: { sidebar: right, collapse: expanded } }
+      - { name: body, label: 본문, widget: markdown, modes: [raw, rich_text] }
